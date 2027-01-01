@@ -1,6 +1,6 @@
 extends Control
 
-const SettlementWorld := preload("res://scenes/settlement_world.gd")
+const MiracleWorld := preload("res://scenes/miracle_world.gd")
 
 @onready var _title_label: Label = Label.new()
 @onready var _status_label: Label = Label.new()
@@ -8,7 +8,7 @@ const SettlementWorld := preload("res://scenes/settlement_world.gd")
 @onready var _controls_label: Label = Label.new()
 @onready var _start_btn: Button = Button.new()
 @onready var _menu_overlay: CenterContainer = CenterContainer.new()
-@onready var _world: SettlementWorld = SettlementWorld.new()
+@onready var _world: MiracleWorld = MiracleWorld.new()
 
 func _ready() -> void:
 	var bg := ColorRect.new()
@@ -26,7 +26,7 @@ func _ready() -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	vp_container.add_child(vp)
 	vp.add_child(_world)
-	_world.settlement_stats_changed.connect(_on_stats_changed)
+	_world.arena_updated.connect(_on_arena_updated)
 
 	var hud_panel := PanelContainer.new()
 	hud_panel.position = Vector2(16, 16)
@@ -36,10 +36,10 @@ func _ready() -> void:
 	hud_vbox.add_theme_constant_override("separation", 6)
 	hud_panel.add_child(hud_vbox)
 
-	_hud_label.text = "Pop: 0 | Tents: 0 Huts: 0 Farms: 0 Castles: 0 | Plateaus: 0"
+	_hud_label.text = "Mana: 100 | Miracle: Papal Magnet | Blue: 5 vs Red: 5"
 	hud_vbox.add_child(_hud_label)
 
-	_controls_label.text = "Stick/D-Pad: Move | A/Space: Raise | B/E: Lower | X/Q: Spawn Follower | RB/Shift: Fast Sim | Start/Esc: Menu"
+	_controls_label.text = "Stick/D-Pad: Move | A/Space: Cast Miracle | B/E: Cycle Miracle | X/Q: Papal Magnet | RB/Shift: Turbo | Start/Esc: Menu"
 	hud_vbox.add_child(_controls_label)
 
 	_menu_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -55,7 +55,7 @@ func _ready() -> void:
 	vbox.add_child(_title_label)
 
 	var sub := Label.new()
-	sub.text = "Auto-Building Settlements — Tents, Huts, Farms & Stone Castles"
+	sub.text = "Miracles & Rival Tribes — Papal Magnet, Disasters & Armageddon"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(sub)
 
@@ -83,11 +83,16 @@ func _on_start_pressed() -> void:
 	_menu_overlay.visible = false
 	_status_label.text = "Run active | Seed: %d | Score: %d" % [GameState.run_seed, GameState.score]
 
-func _on_stats_changed(population: int, counts: Dictionary, plateau_count: int, cursor_pos: Vector2i) -> void:
-	var tents: int = counts["tents"] as int
-	var huts: int = counts["huts"] as int
-	var farms: int = counts["farms"] as int
-	var castles: int = counts["castles"] as int
-	_hud_label.text = "Pop: %d | Tents: %d Huts: %d Farms: %d Castles: %d | Plateaus: %d | Cursor: (%d, %d)" % [
-		population, tents, huts, farms, castles, plateau_count, cursor_pos.x, cursor_pos.y
+func _on_arena_updated(mana: float, miracle_name: String, player_pop: int, rival_pop: int, winner: int, flood_active: bool, armageddon_active: bool) -> void:
+	var tags: String = ""
+	if flood_active:
+		tags += " [FLOOD]"
+	if armageddon_active:
+		tags += " [ARMAGEDDON]"
+	if winner == 0:
+		tags += " [PLAYER VICTORY]"
+	elif winner == 1:
+		tags += " [RIVAL VICTORY]"
+	_hud_label.text = "Mana: %d | Miracle: %s | Blue: %d vs Red: %d%s" % [
+		int(mana), miracle_name, player_pop, rival_pop, tags
 	]
