@@ -8,5 +8,5 @@ Inspired by *Populous*.
 
 ## 2. Core Gameplay & Polish Bolts
 - [x] **3D Heightmap & Sculpting:** Real-time raise/lower terrain sculpting, waterline, and plateau detection.
-- [ ] **Auto-Building Settlements:** Followers construct tents, huts, farms, and stone castles on flat plateaus.
+- [x] **Auto-Building Settlements:** Followers construct tents, huts, farms, and stone castles on flat plateaus.
 - [ ] **Miracles & Rival Tribes:** Papal magnet rally, earthquake/volcano/flood miracles, and Armageddon.
